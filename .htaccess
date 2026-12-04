@@ -1,0 +1,12 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Siempre por HTTPS y sin www
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://turnosbot.com%{REQUEST_URI} [L,R=301]
+# No exponer archivos internos del repo
+RewriteRule (^|/)\.git(/|$) - [F,L]
+RewriteRule ^(README\.md|\.gitignore)$ - [F,L]
+</IfModule>

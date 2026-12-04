@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurnosBot · Asistente de turnos con IA para consultorios y centros de salud</title>
+<meta name="description" content="Un asistente con inteligencia artificial que da, cambia y cancela turnos las 24 horas. Para centros de rehabilitación, kinesiología, consultorios y estética. Probá la demo gratis.">
+<link rel="canonical" href="https://turnosbot.com/">
+<meta property="og:title" content="TurnosBot · Tus turnos se agendan solos, a toda hora">
+<meta property="og:description" content="Asistente con IA que atiende a tus pacientes por chat y les da turno sin que tengas que contestar. Probá la demo.">
+<meta property="og:url" content="https://turnosbot.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2312645a'/><path d='M18 22h28v26H18z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/><path d='M18 30h28M26 16v10M38 16v10' stroke='white' stroke-width='4' stroke-linecap='round'/><circle cx='32' cy='39' r='3.5' fill='%23ffcf5c'/></svg>">
+<style>
+  :root {
+    --verde: #12645a; --verde-osc: #0b4a42; --menta: #d6f3ea; --crema: #fbf8f2;
+    --tinta: #18222d; --gris: #5a6675; --borde: #e3e7ec; --sol: #ffcf5c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 17px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--tinta); background: var(--crema); }
+  a { color: var(--verde); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+  header.top { position: sticky; top: 0; z-index: 10; background: rgba(251,248,242,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borde); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: flex; align-items: center; gap: .55rem; font-weight: 700; font-size: 1.15rem; color: var(--tinta); text-decoration: none; }
+  .logo span { color: var(--verde); }
+  nav a { margin-left: 1.25rem; color: var(--tinta); text-decoration: none; font-size: .95rem; }
+  nav a.btn { color: #fff; }
+  .btn { display: inline-block; background: var(--verde); color: #fff; padding: .75rem 1.3rem; border-radius: 999px; text-decoration: none; font-weight: 600; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--verde-osc); }
+  .btn.claro { background: #fff; color: var(--verde); border: 2px solid var(--verde); }
+  .btn.wa { background: #1f9d55; }
+  .btn.wa:hover { background: #17804a; }
+
+  .hero { padding: 4.5rem 0 3.5rem; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; }
+  .etiqueta { display: inline-block; background: var(--menta); color: var(--verde-osc); font-size: .85rem; font-weight: 600; padding: .3rem .8rem; border-radius: 999px; margin-bottom: 1rem; }
+  h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); line-height: 1.1; margin: 0 0 1rem; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--verde); }
+  .hero p.bajada { font-size: 1.15rem; color: var(--gris); margin: 0 0 1.8rem; max-width: 34rem; }
+  .ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .nota { font-size: .85rem; color: var(--gris); margin-top: .9rem; }
+
+  .telefono { background: #fff; border: 1px solid var(--borde); border-radius: 28px; padding: 1rem; box-shadow: 0 20px 50px -20px rgba(18,100,90,.35); max-width: 360px; margin-left: auto; }
+  .telefono .barra { background: var(--verde); color: #fff; border-radius: 18px 18px 6px 6px; padding: .7rem .9rem; font-weight: 600; font-size: .95rem; }
+  .telefono .barra small { display: block; font-weight: 400; opacity: .85; font-size: .78rem; }
+  .burbujas { display: flex; flex-direction: column; gap: .5rem; padding: .9rem .2rem .3rem; font-size: .9rem; }
+  .b { max-width: 85%; padding: .5rem .75rem; border-radius: 14px; background: #eef1f4; }
+  .b.yo { align-self: flex-end; background: var(--menta); }
+  .b.ok { border-left: 3px solid var(--sol); }
+
+  section { padding: 4rem 0; }
+  section.blanca { background: #fff; border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); }
+  h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 .6rem; letter-spacing: -.01em; }
+  .sub { color: var(--gris); margin: 0 0 2.2rem; max-width: 40rem; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .card { background: #fff; border: 1px solid var(--borde); border-radius: 18px; padding: 1.4rem; }
+  section.blanca .card { background: var(--crema); }
+  .card h3 { margin: .2rem 0 .4rem; font-size: 1.1rem; }
+  .card p { margin: 0; color: var(--gris); font-size: .97rem; }
+  .icono { width: 42px; height: 42px; border-radius: 12px; background: var(--menta); display: grid; place-items: center; font-size: 1.3rem; }
+  .pasos { counter-reset: paso; }
+  .pasos .card h3::before { counter-increment: paso; content: counter(paso); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--verde); color: #fff; font-size: .9rem; margin-right: .5rem; }
+
+  .precios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; align-items: stretch; }
+  .plan { background: #fff; border: 1px solid var(--borde); border-radius: 20px; padding: 1.6rem; display: flex; flex-direction: column; }
+  .plan.destacado { border: 2px solid var(--verde); position: relative; }
+  .plan.destacado::before { content: "El más elegido"; position: absolute; top: -.8rem; left: 1.4rem; background: var(--sol); color: var(--tinta); font-size: .78rem; font-weight: 700; padding: .2rem .7rem; border-radius: 999px; }
+  .plan h3 { margin: 0; font-size: 1.15rem; }
+  .monto { font-size: 2rem; font-weight: 700; margin: .6rem 0 .1rem; }
+  .monto small { font-size: .95rem; font-weight: 400; color: var(--gris); }
+  .plan ul { padding-left: 1.1rem; margin: 1rem 0 1.4rem; color: var(--gris); font-size: .95rem; flex: 1; }
+  .plan li { margin-bottom: .35rem; }
+
+  .faq details { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: .7rem; }
+  .faq summary { font-weight: 600; cursor: pointer; }
+  .faq p { color: var(--gris); margin: .6rem 0 0; }
+
+  .contacto .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: 3rem; }
+  form.f { background: #fff; border: 1px solid var(--borde); border-radius: 20px; padding: 1.6rem; display: grid; gap: .9rem; }
+  form.f label { font-size: .9rem; font-weight: 600; display: grid; gap: .3rem; }
+  form.f input, form.f select, form.f textarea { font: inherit; padding: .7rem .8rem; border: 1px solid #c8d0d9; border-radius: 10px; background: #fff; }
+  form.f textarea { min-height: 90px; resize: vertical; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+  .oculto { position: absolute; left: -9999px; }
+  #estado { font-size: .95rem; margin: 0; }
+  #estado.ok { color: var(--verde); font-weight: 600; }
+  #estado.mal { color: #b3261e; }
+
+  footer { padding: 2rem 0 3rem; color: var(--gris); font-size: .9rem; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+
+  .flotante { position: fixed; right: 18px; bottom: 18px; width: 58px; height: 58px; border-radius: 50%; background: #1f9d55; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 20; }
+
+  @media (max-width: 860px) {
+    .hero .wrap, .contacto .wrap { grid-template-columns: 1fr; }
+    .telefono { margin: 0 auto; }
+    .grid3, .precios { grid-template-columns: 1fr; }
+    nav a:not(.btn) { display: none; }
+    .dos { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#12645a"/><path d="M18 22h28v26H18z" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round"/><path d="M18 30h28M26 16v10M38 16v10" stroke="white" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="39" r="3.5" fill="#ffcf5c"/></svg><b>Turnos<span>Bot</span></b></a>
+    <nav>
+      <a href="#como">Cómo funciona</a>
+      <a href="#precios">Precios</a>
+      <a href="#preguntas">Preguntas</a>
+      <a class="btn" href="/demo/" target="_blank" rel="noopener">Probar la demo</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="etiqueta">Asistente de turnos con inteligencia artificial</span>
+      <h1>Tus turnos se agendan solos, <em>a cualquier hora</em>.</h1>
+      <p class="bajada">TurnosBot atiende a tus pacientes por chat, les ofrece los horarios libres y les da, cambia o cancela el turno. Vos y tu recepción dejan de contestar lo mismo todo el día.</p>
+      <div class="ctas">
+        <a class="btn" href="/demo/" target="_blank" rel="noopener">Probar la demo ahora</a>
+        <a class="btn claro" href="#contacto">Quiero uno para mi centro</a>
+      </div>
+      <p class="nota">La demo es un centro de rehabilitación ficticio. Pedile un turno como si fueras paciente.</p>
+    </div>
+    <div class="telefono" aria-hidden="true">
+      <div class="barra">Centro Kinea<small>Asistente de turnos · en línea</small></div>
+      <div class="burbujas">
+        <div class="b">¡Hola! Soy el asistente de Centro Kinea. ¿En qué te ayudo?</div>
+        <div class="b yo">Hola, necesito turno para kinesiología, mejor a la tarde</div>
+        <div class="b">Tengo martes 16:00 con la Lic. Paula Giménez o miércoles 17:30 con el Lic. Martín Ortiz. ¿Cuál te queda mejor?</div>
+        <div class="b yo">El martes 👍</div>
+        <div class="b ok">Listo, tu turno quedó reservado: martes 16:00, kinesiología. Tu código es K-4821.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blanca" id="que-hace">
+  <div class="wrap">
+    <h2>Lo que hace por tu centro</h2>
+    <p class="sub">Está pensado para centros de rehabilitación, kinesiología, consultorios y estética: lugares donde el teléfono y el WhatsApp no paran de sonar para pedir turno.</p>
+    <div class="grid3">
+      <div class="card"><div class="icono">🕒</div><h3>Atiende las 24 horas</h3><p>El paciente que escribe a las 23 h no se va con la competencia: sale con su turno reservado.</p></div>
+      <div class="card"><div class="icono">📅</div><h3>Nunca superpone turnos</h3><p>Respeta la agenda de cada profesional, la duración de cada servicio, los feriados y tu horario de atención.</p></div>
+      <div class="card"><div class="icono">🔁</div><h3>Cambia y cancela</h3><p>El paciente reprograma o cancela solo, y ese horario vuelve a quedar libre para otro.</p></div>
+      <div class="card"><div class="icono">💬</div><h3>Responde las dudas de siempre</h3><p>Servicios, obras sociales, dirección, horarios y políticas de tu centro, con tus propias palabras.</p></div>
+      <div class="card"><div class="icono">🧑‍⚕️</div><h3>Sabe cuándo derivar</h3><p>No da consejos médicos. Si el caso lo necesita, pasa la consulta a tu recepción.</p></div>
+      <div class="card"><div class="icono">🔗</div><h3>Un link para todo</h3><p>Lo ponés en tu Instagram, tu perfil de Google, tu web o lo mandás por WhatsApp.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="wrap">
+    <h2>Cómo empezamos</h2>
+    <p class="sub">No tenés que instalar nada ni aprender un sistema nuevo.</p>
+    <div class="grid3 pasos">
+      <div class="card"><h3>Nos contás cómo trabajás</h3><p>Servicios, duraciones, profesionales, horarios y obras sociales. Con una charla o un mensaje alcanza.</p></div>
+      <div class="card"><h3>Lo armamos y lo probás</h3><p>Configuramos el asistente con los datos de tu centro y lo probás vos antes de que lo vea un paciente.</p></div>
+      <div class="card"><h3>Lo publicás</h3><p>Te damos tu link y lo compartís. Cualquier ajuste posterior lo hacemos nosotros.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="blanca" id="precios">
+  <div class="wrap">
+    <h2>Precios claros, abono mensual</h2>
+    <p class="sub">Sin contrato de permanencia: si no te sirve, lo das de baja cuando quieras.</p>
+    <div class="precios">
+      <div class="plan">
+        <h3>Consultorio</h3>
+        <div class="monto">$35.000 <small>/ mes</small></div>
+        <ul>
+          <li>Hasta 2 profesionales</li>
+          <li>Turnos, cambios y cancelaciones 24 h</li>
+          <li>Preguntas frecuentes de tu consultorio</li>
+          <li>Ajustes de horarios incluidos</li>
+        </ul>
+        <a class="btn claro" href="#contacto" data-plan="Consultorio">Lo quiero</a>
+      </div>
+      <div class="plan destacado">
+        <h3>Centro</h3>
+        <div class="monto">$65.000 <small>/ mes</small></div>
+        <ul>
+          <li>Hasta 8 profesionales</li>
+          <li>Todo lo del plan Consultorio</li>
+          <li>Obras sociales y políticas de tu centro</li>
+          <li>Derivación a recepción</li>
+          <li>Soporte prioritario por WhatsApp</li>
+        </ul>
+        <a class="btn" href="#contacto" data-plan="Centro">Lo quiero</a>
+      </div>
+      <div class="plan">
+        <h3>A medida</h3>
+        <div class="monto">Consultanos</div>
+        <ul>
+          <li>Más de 8 profesionales o varias sedes</li>
+          <li>Integraciones con tu sistema</li>
+          <li>Reglas de agenda especiales</li>
+        </ul>
+        <a class="btn claro" href="#contacto" data-plan="A medida">Hablemos</a>
+      </div>
+    </div>
+    <p class="nota">Precios en pesos argentinos. La configuración inicial está incluida.</p>
+  </div>
+</section>
+
+<section class="faq" id="preguntas">
+  <div class="wrap">
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Funciona por WhatsApp?</summary><p>Hoy funciona como chat web por link, que podés poner en tu Instagram, tu perfil de Google o mandar por WhatsApp. La conexión directa con WhatsApp está en camino.</p></details>
+    <details><summary>¿Y si el paciente pregunta algo que el bot no sabe?</summary><p>Responde solo con la información de tu centro. Si no sabe algo o la consulta es médica, no inventa: la deja para tu recepción.</p></details>
+    <details><summary>¿Le pide el DNI al paciente?</summary><p>No. Para reservar pide nombre y apellido, teléfono y cobertura. Nada más.</p></details>
+    <details><summary>¿Qué pasa con los datos de mis pacientes?</summary><p>Quedan en un servidor dedicado a tu centro y no se comparten con nadie. Usamos el servicio pago de inteligencia artificial, que no usa tus conversaciones para entrenar sus modelos.</p></details>
+    <details><summary>¿Cuánto tarda en estar listo?</summary><p>Con los datos de tu centro, en pocos días lo tenés para probar.</p></details>
+  </div>
+</section>
+
+<section class="blanca contacto" id="contacto">
+  <div class="wrap">
+    <div>
+      <h2>Hablemos</h2>
+      <p class="sub">Escribinos por WhatsApp o dejanos tus datos y te contactamos en el día.</p>
+      <a class="btn wa" href="https://wa.me/5492617624783?text=Hola%2C%20vi%20TurnosBot%20y%20quiero%20saber%20m%C3%A1s%20para%20mi%20centro" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      <p class="nota">+54 9 261 762-4783 · Mendoza, Argentina</p>
+    </div>
+    <form class="f" id="form" action="contacto.php" method="post" novalidate>
+      <div class="dos">
+        <label>Tu nombre<input name="nombre" required maxlength="80" autocomplete="name"></label>
+        <label>Nombre del centro<input name="centro" maxlength="120" autocomplete="organization"></label>
+      </div>
+      <div class="dos">
+        <label>WhatsApp o teléfono<input name="telefono" required maxlength="40" inputmode="tel" autocomplete="tel"></label>
+        <label>Email<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+      </div>
+      <div class="dos">
+        <label>Rubro
+          <select name="rubro">
+            <option>Rehabilitación / kinesiología</option>
+            <option>Consultorio médico</option>
+            <option>Odontología</option>
+            <option>Psicología</option>
+            <option>Estética</option>
+            <option>Otro</option>
+          </select>
+        </label>
+        <label>Plan que te interesa
+          <select name="plan" id="plan">
+            <option>Todavía no sé</option>
+            <option>Consultorio</option>
+            <option>Centro</option>
+            <option>A medida</option>
+          </select>
+        </label>
+      </div>
+      <label>¿Algo que quieras contarnos?<textarea name="mensaje" maxlength="1500"></textarea></label>
+      <label class="oculto" aria-hidden="true">No completar<input name="web" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" type="submit" id="enviar">Enviar</button>
+      <p id="estado" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>TurnosBot · un producto de <a href="https://pmrstudio.site" target="_blank" rel="noopener">PMR-Studio</a></span>
+    <span><a href="/demo/" target="_blank" rel="noopener">Demo</a> · <a href="#precios">Precios</a> · <a href="#contacto">Contacto</a></span>
+  </div>
+</footer>
+
+<a class="flotante" href="https://wa.me/5492617624783?text=Hola%2C%20vi%20TurnosBot%20y%20quiero%20saber%20m%C3%A1s" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 32 32" fill="#fff" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.4.9 4 .9.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4z"/></svg>
+</a>
+
+<script>
+document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => {
+  const s = document.getElementById('plan');
+  [...s.options].forEach(o => { if (o.text === a.dataset.plan) s.value = o.value; });
+}));
+const form = document.getElementById('form'), estado = document.getElementById('estado'), boton = document.getElementById('enviar');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  estado.className = ''; estado.textContent = '';
+  if (!form.nombre.value.trim() || !form.telefono.value.trim()) {
+    estado.className = 'mal'; estado.textContent = 'Completá tu nombre y un teléfono, así te podemos contactar.';
+    return;
+  }
+  boton.disabled = true; boton.textContent = 'Enviando…';
+  try {
+    const r = await fetch('contacto.php', { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      form.reset();
+      estado.className = 'ok'; estado.textContent = '¡Gracias! Te escribimos en el día.';
+    } else {
+      estado.className = 'mal'; estado.textContent = d.error || 'No se pudo enviar. Probá de nuevo o escribinos por WhatsApp.';
+    }
+  } catch (err) {
+    estado.className = 'mal'; estado.textContent = 'No se pudo enviar. Probá de nuevo o escribinos por WhatsApp.';
+  }
+  boton.disabled = false; boton.textContent = 'Enviar';
+});
+</script>
+</body>
+</html>
