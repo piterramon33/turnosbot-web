@@ -1,0 +1,226 @@
+{
+  "nombre": "Centro Kinea",
+  "rubro": "rehabilitación y kinesiología",
+  "es_demo": true,
+  "prefijo_codigo": "K",
+  "direccion": "Av. Ejemplo 1234, Ciudad de Mendoza",
+  "telefono_recepcion": "261 555-0100",
+  "saludo": "¡Hola! Soy el asistente de Centro Kinea. Puedo darte un turno, cambiarlo o cancelarlo, y contarte sobre nuestros servicios. ¿En qué te ayudo?",
+  "horario_atencion": {
+    "lunes a viernes": "8:00 a 20:00",
+    "sábados": "9:00 a 13:00",
+    "domingos y feriados": "cerrado"
+  },
+  "recepcion": {
+    "lun": [
+      "08:00",
+      "20:00"
+    ],
+    "mar": [
+      "08:00",
+      "20:00"
+    ],
+    "mie": [
+      "08:00",
+      "20:00"
+    ],
+    "jue": [
+      "08:00",
+      "20:00"
+    ],
+    "vie": [
+      "08:00",
+      "20:00"
+    ],
+    "sab": [
+      "09:00",
+      "13:00"
+    ]
+  },
+  "servicios": [
+    {
+      "id": "eval",
+      "nombre": "Evaluación inicial",
+      "duracion_min": 30,
+      "requiere_orden": false,
+      "descripcion": "Primera consulta para definir el plan de tratamiento."
+    },
+    {
+      "id": "kinesio",
+      "nombre": "Kinesiología y fisioterapia",
+      "duracion_min": 45,
+      "requiere_orden": true,
+      "descripcion": "Rehabilitación traumatológica, deportiva y postquirúrgica."
+    },
+    {
+      "id": "rpg",
+      "nombre": "RPG (reeducación postural global)",
+      "duracion_min": 60,
+      "requiere_orden": false,
+      "descripcion": "Trabajo postural individual."
+    },
+    {
+      "id": "neuro",
+      "nombre": "Rehabilitación neurológica",
+      "duracion_min": 60,
+      "requiere_orden": true,
+      "descripcion": "Para secuelas de ACV, Parkinson y otras condiciones neurológicas."
+    },
+    {
+      "id": "to",
+      "nombre": "Terapia ocupacional",
+      "duracion_min": 45,
+      "requiere_orden": true,
+      "descripcion": "Recuperación de la autonomía en las actividades diarias."
+    },
+    {
+      "id": "fono",
+      "nombre": "Fonoaudiología",
+      "duracion_min": 45,
+      "requiere_orden": true,
+      "descripcion": "Habla, voz y deglución."
+    }
+  ],
+  "profesionales": [
+    {
+      "id": "gimenez",
+      "nombre": "Lic. Paula Giménez",
+      "servicios": [
+        "kinesio",
+        "rpg",
+        "eval"
+      ],
+      "agenda": {
+        "lun": [
+          [
+            "08:00",
+            "13:00"
+          ]
+        ],
+        "mie": [
+          [
+            "08:00",
+            "13:00"
+          ]
+        ],
+        "vie": [
+          [
+            "08:00",
+            "13:00"
+          ]
+        ],
+        "sab": [
+          [
+            "09:00",
+            "13:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ortiz",
+      "nombre": "Lic. Martín Ortiz",
+      "servicios": [
+        "kinesio",
+        "neuro",
+        "eval"
+      ],
+      "agenda": {
+        "lun": [
+          [
+            "14:00",
+            "20:00"
+          ]
+        ],
+        "mar": [
+          [
+            "14:00",
+            "20:00"
+          ]
+        ],
+        "mie": [
+          [
+            "14:00",
+            "20:00"
+          ]
+        ],
+        "jue": [
+          [
+            "14:00",
+            "20:00"
+          ]
+        ],
+        "vie": [
+          [
+            "14:00",
+            "20:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sosa",
+      "nombre": "Lic. Carla Sosa",
+      "servicios": [
+        "to",
+        "eval"
+      ],
+      "agenda": {
+        "mar": [
+          [
+            "08:00",
+            "12:00"
+          ]
+        ],
+        "jue": [
+          [
+            "08:00",
+            "12:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "funes",
+      "nombre": "Lic. Diego Funes",
+      "servicios": [
+        "fono"
+      ],
+      "agenda": {
+        "mar": [
+          [
+            "15:00",
+            "19:00"
+          ]
+        ],
+        "jue": [
+          [
+            "15:00",
+            "19:00"
+          ]
+        ]
+      }
+    }
+  ],
+  "feriados": [
+    "2026-12-08",
+    "2026-12-25",
+    "2027-01-01"
+  ],
+  "obras_sociales": [
+    "OSEP",
+    "OSDE",
+    "Swiss Medical",
+    "Galeno",
+    "Sancor Salud",
+    "PAMI"
+  ],
+  "precio_particular": "Sesión particular: $22.000. Evaluación inicial: $18.000.",
+  "politicas": [
+    "Los turnos se pueden cancelar o cambiar sin cargo hasta 24 horas antes.",
+    "A la primera sesión hay que traer DNI, credencial de la obra social y la orden médica si el servicio la requiere.",
+    "Conviene llegar 10 minutos antes y venir con ropa cómoda.",
+    "Las órdenes médicas suelen indicar una cantidad de sesiones; se pueden reservar todas juntas."
+  ],
+  "urgencias": "Si es una urgencia, llamá al 911 o al 107, o andá a la guardia más cercana. Este chat no atiende urgencias."
+}
