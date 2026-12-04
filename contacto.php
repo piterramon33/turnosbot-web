@@ -94,7 +94,7 @@ $cabeceras = [
 if ($d['email'] !== '') {
     $cabeceras[] = 'Reply-To: ' . str_replace(["\r", "\n"], '', $d['email']);
 }
-$enviado = @mail(DESTINO, '=?UTF-8?B?' . base64_encode($asunto) . '?=', $cuerpo, implode("\r\n", $cabeceras));
+$enviado = @mail(DESTINO, '=?UTF-8?B?' . base64_encode($asunto) . '?=', $cuerpo, implode("\r\n", $cabeceras), '-f' . REMITENTE);
 
 if (!$fh && !$enviado) {
     responder(500, ['ok' => false, 'error' => 'No se pudo enviar. Escribinos por WhatsApp.']);
