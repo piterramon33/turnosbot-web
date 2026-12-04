@@ -50,13 +50,14 @@ final class Claude
      */
     public function generar(string $sistema, array $contenidos, array $herramientas = [], float $temperatura = 0.3, int $maxTokens = 2048): array
     {
+        // Los modelos Claude 5.5 no aceptan `temperature`: se recibe por compatibilidad con Gemini y no se envía.
+        unset($temperatura);
         if ($this->clave === '') {
             throw new GeminiError('config', 'Falta la clave de Claude (anthropic_api_key).');
         }
         $cuerpo = [
             'model' => $this->modelo,
             'max_tokens' => $maxTokens,
-            'temperature' => $temperatura,
             'messages' => self::mensajes($contenidos),
         ];
         if ($sistema !== '') {
