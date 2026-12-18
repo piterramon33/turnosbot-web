@@ -65,7 +65,7 @@ final class Bot
                     continue;
                 }
                 Db::registrar($convId, 'error_gemini', ['tipo' => $e->tipo, 'http' => $e->http, 'mensaje' => $e->getMessage()]);
-                return $this->cerrarCon($convId, $e->tipo === 'cuota' ? self::MSG_CUOTA : self::MSG_ERROR);
+                return $this->respaldo($convId, $texto, $e->tipo === 'cuota' ? self::MSG_CUOTA : self::MSG_ERROR);
             }
             $paso++;
             Db::registrar($convId, 'gemini', ['paso' => $paso, 'ms' => $r['ms'], 'uso' => $r['uso']]);
@@ -75,7 +75,7 @@ final class Bot
             if ($llamadas === []) {
                 $respuesta = Gemini::texto($content);
                 if ($respuesta === '') {
-                    return $this->cerrarCon($convId, self::MSG_ERROR);
+                    return $this->respaldo($convId, $texto, self::MSG_ERROR);
                 }
                 $this->guardar($convId, 'model', $content, $respuesta);
                 return $respuesta;
@@ -150,6 +150,22 @@ final class Bot
     {
         $this->guardar($convId, 'model', ['role' => 'model', 'parts' => [['text' => $texto]]], $texto);
         return $texto;
+    }
+
+    /**
+     * Si la IA no responde (sin clave, sin saldo, caída), la demo sigue atendiendo
+     * en modo de respaldo con los datos de ejemplo del centro (app/Respaldo.php).
+     */
+    private function respaldo(int $convId, string $texto, string $mensajeError): string
+    {
+        try {
+            $respuesta = Respaldo::responder($convId, $texto);
+            Db::registrar($convId, 'respaldo', ['ok' => true]);
+        } catch (Throwable $e) {
+            Db::registrar($convId, 'error_respaldo', ['mensaje' => $e->getMessage()]);
+            $respuesta = $mensajeError;
+        }
+        return $this->cerrarCon($convId, $respuesta);
     }
 
     private function guardar(int $convId, string $rol, array|stdClass|null $contenido, ?string $texto): int
