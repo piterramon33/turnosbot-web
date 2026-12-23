@@ -79,7 +79,18 @@
   .plan li { margin-bottom: .35rem; }
 
   .faq details { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: .7rem; }
-  .faq summary { font-weight: 600; cursor: pointer; }
+  .faq details[open] { border-color: #bfe3d7; }
+  .faq summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--menta); color: var(--verde); display: grid; place-items: center; font-size: 1.2rem; font-weight: 700; transition: transform .2s; }
+  .faq details[open] summary::after { content: "−"; }
+
+  .confianza { padding: 0 0 3.5rem; }
+  .confianza .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .sello { display: flex; gap: .7rem; align-items: flex-start; }
+  .sello .icono { flex: none; width: 38px; height: 38px; font-size: 1.1rem; }
+  .sello b { display: block; font-size: .95rem; }
+  .sello span { color: var(--gris); font-size: .88rem; line-height: 1.4; }
   .faq p { color: var(--gris); margin: .6rem 0 0; }
 
   .contacto .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: 3rem; }
@@ -96,7 +107,8 @@
   footer { padding: 2rem 0 3rem; color: var(--gris); font-size: .9rem; }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
 
-  .flotante { position: fixed; right: 18px; bottom: 18px; width: 58px; height: 58px; border-radius: 50%; background: #1f9d55; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 20; }
+  .flotante { position: fixed; right: 18px; bottom: 18px; width: 58px; height: 58px; border-radius: 50%; background: #1f9d55; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 20; transition: opacity .2s, transform .2s; }
+  .flotante.oculto-flot { opacity: 0; transform: scale(.6); pointer-events: none; }
 
   @media (max-width: 860px) {
     .hero .wrap, .contacto .wrap { grid-template-columns: 1fr; }
@@ -104,7 +116,19 @@
     .grid3, .precios { grid-template-columns: 1fr; }
     nav a:not(.btn) { display: none; }
     .dos { grid-template-columns: 1fr; }
+    .hero { padding: 2.5rem 0 2.5rem; }
+    .confianza .wrap { grid-template-columns: 1fr 1fr; gap: 1.1rem .9rem; }
+    .beneficios { grid-template-columns: 1fr 1fr; gap: .7rem; }
+    .beneficios .card { padding: 1rem; }
+    .beneficios .card h3 { font-size: .98rem; margin-top: .5rem; }
+    .beneficios .card p { font-size: .86rem; line-height: 1.45; }
+    .beneficios .icono { width: 36px; height: 36px; font-size: 1.1rem; }
+    .precios { gap: 1.6rem; }
+    .flotante { width: 52px; height: 52px; right: 14px; bottom: 14px; }
+    .flotante svg { width: 26px; height: 26px; }
+    footer { padding-bottom: 5.5rem; }
   }
+  @media (max-width: 340px) { .beneficios, .confianza .wrap { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -147,11 +171,20 @@
   </div>
 </section>
 
+<section class="confianza" aria-label="Por qué confiar">
+  <div class="wrap">
+    <div class="sello"><div class="icono">🔒</div><div><b>Datos protegidos</b><span>Servidor propio para tu centro. No se usan para entrenar la IA.</span></div></div>
+    <div class="sello"><div class="icono">🩺</div><div><b>No da consejos médicos</b><span>Lo que no sabe o es clínico, lo deriva a tu recepción.</span></div></div>
+    <div class="sello"><div class="icono">🤝</div><div><b>Sin permanencia</b><span>Abono mensual. Lo das de baja cuando quieras.</span></div></div>
+    <div class="sello"><div class="icono">📍</div><div><b>Hecho en Mendoza</b><span>Por PMR Studio. Te atendemos nosotros, por WhatsApp.</span></div></div>
+  </div>
+</section>
+
 <section class="blanca" id="que-hace">
   <div class="wrap">
     <h2>Lo que hace por tu centro</h2>
     <p class="sub">Está pensado para centros de rehabilitación, kinesiología, consultorios y estética: lugares donde el teléfono y el WhatsApp no paran de sonar para pedir turno.</p>
-    <div class="grid3">
+    <div class="grid3 beneficios">
       <div class="card"><div class="icono">🕒</div><h3>Atiende las 24 horas</h3><p>El paciente que escribe a las 23 h no se va con la competencia: sale con su turno reservado.</p></div>
       <div class="card"><div class="icono">📅</div><h3>Nunca superpone turnos</h3><p>Respeta la agenda de cada profesional, la duración de cada servicio, los feriados y tu horario de atención.</p></div>
       <div class="card"><div class="icono">🔁</div><h3>Cambia y cancela</h3><p>El paciente reprograma o cancela solo, y ese horario vuelve a quedar libre para otro.</p></div>
@@ -159,6 +192,7 @@
       <div class="card"><div class="icono">🧑‍⚕️</div><h3>Sabe cuándo derivar</h3><p>No da consejos médicos. Si el caso lo necesita, pasa la consulta a tu recepción.</p></div>
       <div class="card"><div class="icono">🔗</div><h3>Un link para todo</h3><p>Lo ponés en tu Instagram, tu perfil de Google, tu web o lo mandás por WhatsApp.</p></div>
     </div>
+    <p class="nota" style="margin-top:1.4rem">¿Ya usás un sistema de turnos, como RAS Salud? Podemos conectar el asistente para que los turnos queden en tu misma agenda. Se arma a medida: <a href="#contacto" data-plan="A medida">consultanos</a>.</p>
   </div>
 </section>
 
@@ -224,6 +258,7 @@
     <details><summary>¿Y si el paciente pregunta algo que el bot no sabe?</summary><p>Responde solo con la información de tu centro. Si no sabe algo o la consulta es médica, no inventa: la deja para tu recepción.</p></details>
     <details><summary>¿Le pide el DNI al paciente?</summary><p>No. Para reservar pide nombre y apellido, teléfono y cobertura. Nada más.</p></details>
     <details><summary>¿Qué pasa con los datos de mis pacientes?</summary><p>Quedan en un servidor dedicado a tu centro y no se comparten con nadie. Usamos el servicio pago de inteligencia artificial, que no usa tus conversaciones para entrenar sus modelos.</p></details>
+    <details><summary>¿Se conecta con el sistema de turnos que ya uso?</summary><p>Se puede. Si tu centro trabaja con un sistema de gestión (por ejemplo RAS Salud), armamos la conexión para que el asistente consulte los horarios libres y cargue los turnos ahí, sin que tu recepción tenga dos agendas. Depende de que el sistema lo permita, así que lo vemos caso por caso en el plan A medida.</p></details>
     <details><summary>¿Cuánto tarda en estar listo?</summary><p>Con los datos de tu centro, en pocos días lo tenés para probar.</p></details>
   </div>
 </section>
@@ -286,6 +321,12 @@
 </a>
 
 <script>
+/* El botón flotante de WhatsApp se esconde cuando ya se ve la sección de contacto, para no tapar el formulario. */
+(() => {
+  const flot = document.querySelector('.flotante'), cont = document.getElementById('contacto');
+  if (!flot || !cont || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(es => es.forEach(e => flot.classList.toggle('oculto-flot', e.isIntersecting)), { threshold: .05 }).observe(cont);
+})();
 document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => {
   const s = document.getElementById('plan');
   [...s.options].forEach(o => { if (o.text === a.dataset.plan) s.value = o.value; });
