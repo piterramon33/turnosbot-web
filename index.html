@@ -222,6 +222,7 @@
           <li>Preguntas frecuentes de tu consultorio</li>
           <li>Ajustes de horarios incluidos</li>
         </ul>
+        <a class="btn" data-pago="Consultorio" href="#contacto" target="_blank" rel="noopener" style="display:none;margin-bottom:.6rem">Suscribirme</a>
         <a class="btn claro" href="#contacto" data-plan="Consultorio">Lo quiero</a>
       </div>
       <div class="plan destacado">
@@ -234,6 +235,7 @@
           <li>Derivación a recepción</li>
           <li>Soporte prioritario por WhatsApp</li>
         </ul>
+        <a class="btn" data-pago="Centro" href="#contacto" target="_blank" rel="noopener" style="display:none;margin-bottom:.6rem">Suscribirme</a>
         <a class="btn" href="#contacto" data-plan="Centro">Lo quiero</a>
       </div>
       <div class="plan">
@@ -331,6 +333,15 @@ document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click'
   const s = document.getElementById('plan');
   [...s.options].forEach(o => { if (o.text === a.dataset.plan) s.value = o.value; });
 }));
+/* Cobro directo: pegá acá el enlace de suscripción de Mercado Pago de cada plan. Vacío = el botón "Suscribirme" no se muestra. */
+const PAGOS = { Consultorio: '', Centro: '' };
+document.querySelectorAll('[data-pago]').forEach(a => {
+  const url = PAGOS[a.dataset.pago];
+  if (!url) return;
+  a.href = url; a.style.display = '';
+  const otro = a.parentElement.querySelector('[data-plan]');
+  otro.textContent = 'Prefiero hablar antes'; otro.classList.add('claro');
+});
 const form = document.getElementById('form'), estado = document.getElementById('estado'), boton = document.getElementById('enviar');
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
