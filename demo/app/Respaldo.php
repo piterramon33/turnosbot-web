@@ -11,6 +11,7 @@ final class Respaldo
 {
     private const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'];
     private const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    private const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];   // como los deja normalizar()
     private const AVISO_DEMO = 'Ojo: Centro Kinea es un centro de prueba y todo lo que ves acá son datos de ejemplo.';
 
     private array $estado = [];
@@ -57,6 +58,11 @@ final class Respaldo
         }
         // Un pedido nuevo y claro corta el paso en el que estábamos.
         $intencion = $this->intencionAccion($t);
+        // "el turno del martes a las 14:45" mientras se cambia un turno es elegir, no reservar otro.
+        if ($intencion === 'reservar' && $paso === 'cambiar_horario' && $this->detectarServicio($t) === null
+            && ($this->detectarDia($t) !== null || self::horasPedidas($t) !== [])) {
+            $intencion = null;
+        }
         if ($intencion !== null && !($paso !== '' && str_starts_with($paso, $intencion))) {
             $this->limpiar();
             return match ($intencion) {
@@ -97,10 +103,20 @@ final class Respaldo
                 }
                 $opcion = $this->elegirOpcion($t);
                 if ($opcion === null) {
-                    if ($this->detectarDia($t) !== null || preg_match('/\b(manana|tarde)\b/', $t) || $this->detectarProfesional($t) !== null) {
+                    $dia = $this->detectarDia($t);
+                    $horas = self::horasPedidas($t);
+                    $horaSinOferta = $horas !== [] && array_intersect($horas, array_column($this->estado['opciones'] ?? [], 'hora')) === [];
+                    if ($dia !== null || $horaSinOferta || preg_match('/\b(manana|tarde)\b/', $t) || $this->detectarProfesional($t) !== null) {
                         unset($this->estado['desde']);
-                        return $this->ofrecerHorarios($t);
+                        $oferta = $this->ofrecerHorarios($t);
+                        // Pidió día y hora de un turno libre que no estaba en la lista: se toma directo.
+                        $opcion = $dia !== null && $horas !== [] ? $this->elegirOpcion($t) : null;
+                        if ($opcion === null) {
+                            return $oferta;
+                        }
                     }
+                }
+                if ($opcion === null) {
                     return $this->conInfo($t, 'Decime el número de la opción que te queda mejor, o pedime otro día o franja (mañana o tarde).');
                 }
                 $this->estado['elegido'] = $opcion;
@@ -217,6 +233,8 @@ final class Respaldo
                 $this->estado['franja'] = 'mañana';
             } elseif (preg_match('/\b(por|a|de|en) la tarde\b|\btarde\b/', $t)) {
                 $this->estado['franja'] = 'tarde';
+            } elseif (self::horasPedidas($t) !== []) {
+                unset($this->estado['franja']);   // una hora puntual pesa más que la franja pedida antes
             }
             $dia = $this->detectarDia($t);
             if ($dia !== null) {
@@ -226,8 +244,10 @@ final class Respaldo
             if ($prof !== null) {
                 $this->estado['profesional'] = $prof;
             }
-            if (preg_match('/\b(\d{1,2})(?::(\d{2})|\s*(?:hs|h)\b)/', $t, $m) && (int) $m[1] <= 23) {
-                $this->estado['hora_preferida'] = sprintf('%02d:%02d', (int) $m[1], (int) ($m[2] ?? 0));
+            $horas = self::horasPedidas($t);
+            if ($horas !== []) {
+                // "a las 3" puede ser 03:00 o 15:00: se busca la que cae en horario de atención.
+                $this->estado['hora_preferida'] = $horas[0] < '08:00' ? end($horas) : $horas[0];
             }
         }
         $prof = $this->estado['profesional'] ?? null;
@@ -242,7 +262,7 @@ final class Respaldo
         }
         $opciones = [];
         foreach ($r['dias'] ?? [] as $d) {
-            foreach (array_slice($d['horas'], 0, 2) as $hora) {
+            foreach (self::masCercanas($d['horas'], $this->estado['hora_preferida'] ?? null, 2) as $hora) {
                 $opciones[] = ['fecha' => $d['fecha'], 'hora' => $hora, 'profesional_id' => $d['profesional_id'], 'profesional' => $d['profesional']];
             }
         }
@@ -271,33 +291,62 @@ final class Respaldo
         return $intro . "\n" . implode("\n", $lineas) . "\n" . $cierre;
     }
 
+    /**
+     * Opción de la lista que eligió la persona, por número ("la 2"), por orden ("el primero")
+     * o por día y hora ("el martes a las 14:45"). Null si no queda una sola posible.
+     */
     private function elegirOpcion(string $t): ?array
     {
         $opciones = $this->estado['opciones'] ?? [];
-        if ($opciones === []) {
+        if ($opciones === [] || preg_match('/\b(proxima semana|semana que viene)\b/', $t)) {
             return null;
         }
-        if (preg_match('/\b(\d{1,2})[:.](\d{2})\b|\b(\d{1,2})\s*(?:hs|h|horas)\b/', $t, $m)) {
-            $hora = isset($m[3]) && $m[3] !== '' ? sprintf('%02d:00', (int) $m[3]) : sprintf('%02d:%02d', (int) $m[1], (int) $m[2]);
-            $coinciden = array_values(array_filter($opciones, static fn (array $o): bool => $o['hora'] === $hora));
-            if (count($coinciden) === 1) {
-                return $coinciden[0];
-            }
+        // "El lunes no puedo", "lunes o martes": no está eligiendo un horario puntual.
+        preg_match_all('/\b(?:' . implode('|', self::DIAS_SEMANA) . ')\b/', $t, $dias);
+        if (count(array_unique($dias[0])) > 1 || preg_match('/\bno (puedo|podria|me sirve|me queda|llego|quiero|tengo)\b/', $t)) {
+            return null;
         }
+        $horas = self::horasPedidas($t);
+        $hayDia = $this->detectarDia($t) !== null;
+        $prof = $this->detectarProfesional($t);
+        // Si nombró día, hora o profesional, nunca se elige una opción que no los cumpla.
+        $posibles = array_filter($opciones, fn (array $o): bool => ($horas === [] || in_array($o['hora'], $horas, true))
+            && (!$hayDia || $this->coincideDia($o['fecha'], $t))
+            && ($prof === null || $o['profesional_id'] === $prof));
+        $unica = count($posibles) === 1 ? reset($posibles) : null;
+        if ($horas !== [] || $posibles === []) {
+            return $unica;
+        }
+        if ($this->numeroDeDia($t) === null && preg_match('/^\D*(\d{1,2})\D*$/', $t, $m)) {
+            return $posibles[(int) $m[1] - 1] ?? null;
+        }
+        $enOrden = array_values($posibles);
         $ordinales = ['primer' => 1, 'primero' => 1, 'primera' => 1, 'segundo' => 2, 'segunda' => 2, 'tercero' => 3, 'tercera' => 3, 'tercer' => 3, 'cuarto' => 4, 'cuarta' => 4,
-            'uno' => 1, 'una' => 1, 'dos' => 2, 'tres' => 3, 'cuatro' => 4, 'ultimo' => count($opciones), 'ultima' => count($opciones)];
-        $n = null;
-        if (preg_match('/^\D*(\d{1,2})\D*$/', $t, $m)) {
-            $n = (int) $m[1];
-        } else {
-            foreach ($ordinales as $palabra => $valor) {
-                if (preg_match('/\b' . $palabra . '\b/', $t)) {
-                    $n = $valor;
-                    break;
-                }
+            'ultimo' => count($enOrden), 'ultima' => count($enOrden)];
+        if (!$hayDia) {
+            $ordinales += ['uno' => 1, 'una' => 1, 'dos' => 2, 'tres' => 3, 'cuatro' => 4];
+        }
+        foreach ($ordinales as $palabra => $n) {
+            if (preg_match('/\b' . $palabra . '\b/', $t)) {
+                return $enOrden[$n - 1] ?? null;
             }
         }
-        return ($n !== null && $n >= 1 && $n <= count($opciones)) ? $opciones[$n - 1] : null;
+        // "El martes" a secas alcanza si ese día tiene un solo horario en la lista.
+        $dia = '(?:' . implode('|', self::DIAS_SEMANA) . '|manana|hoy)';
+        $soloDia = '/^(?:(?:si|dale|ok|bueno|perfecto|genial|mejor) )*(?:para )?(?:el )?' . $dia . '(?: \d{1,2}(?:\/\d{1,2})?)?(?: (?:me sirve|esta bien|por favor|dale|perfecto|gracias))*$/';
+        return $hayDia && preg_match($soloDia, $t) ? $unica : null;
+    }
+
+    /** ¿La fecha de una opción es el día que nombró la persona? */
+    private function coincideDia(string $fecha, string $t): bool
+    {
+        $semana = self::diaDeSemana($t);
+        $numero = $this->numeroDeDia($t);
+        if ($semana === null && $numero === null || preg_match('/\b\d{1,2}\/\d{1,2}\b/', $t)) {
+            return $fecha === $this->detectarDia($t);
+        }
+        $d = new DateTimeImmutable($fecha);
+        return ($semana === null || $semana === (int) $d->format('w')) && ($numero === null || $numero === (int) $d->format('j'));
     }
 
     private function resumenReserva(): string
@@ -628,14 +677,77 @@ final class Respaldo
         if (preg_match('/\bproxima semana|semana que viene\b/', $t)) {
             return $hoy->modify('next monday')->format('Y-m-d');
         }
-        $dias = ['domingo' => 0, 'lunes' => 1, 'martes' => 2, 'miercoles' => 3, 'jueves' => 4, 'viernes' => 5, 'sabado' => 6];
-        foreach ($dias as $nombre => $n) {
-            if (preg_match('/\b' . $nombre . '\b/', $t)) {
-                $diff = ($n - (int) $hoy->format('w') + 7) % 7;
-                return $hoy->modify("+$diff days")->format('Y-m-d');
+        $semana = self::diaDeSemana($t);
+        $numero = $this->numeroDeDia($t);
+        if ($numero !== null) {
+            for ($i = 0; $i <= Agenda::HORIZONTE_DIAS; $i++) {
+                $d = $hoy->modify("+$i days");
+                if ((int) $d->format('j') === $numero && ($semana === null || (int) $d->format('w') === $semana)) {
+                    return $d->format('Y-m-d');
+                }
             }
         }
-        return null;
+        if ($semana === null) {
+            return null;
+        }
+        $diff = ($semana - (int) $hoy->format('w') + 7) % 7;
+        return $hoy->modify("+$diff days")->format('Y-m-d');
+    }
+
+    /** Día de la semana nombrado (0 = domingo), o null. */
+    private static function diaDeSemana(string $t): ?int
+    {
+        return preg_match('/\b(' . implode('|', self::DIAS_SEMANA) . ')\b/', $t, $m) ? (int) array_search($m[1], self::DIAS_SEMANA, true) : null;
+    }
+
+    /** Número de día en "martes 29" o "el 29". "El 2" es la opción 2 si hay una lista que llega hasta ahí. */
+    private function numeroDeDia(string $t): ?int
+    {
+        $fin = '(\d{1,2})\b(?![:\/]|\s*(?:hs|h|horas)\b)';
+        if (preg_match('/\b(?:' . implode('|', self::DIAS_SEMANA) . ') ' . $fin . '/', $t, $m)) {
+            $n = (int) $m[1];
+        } elseif (preg_match('/\bel ' . $fin . '/', $t, $m) && (int) $m[1] > count($this->estado['opciones'] ?? [])) {
+            $n = (int) $m[1];
+        } else {
+            return null;
+        }
+        return $n >= 1 && $n <= 31 ? $n : null;
+    }
+
+    /**
+     * Horas HH:MM que puede querer decir el mensaje, de menor a mayor. "A las 14:45" da una;
+     * "a las 3" da 03:00 y 15:00, salvo que aclare mañana o tarde.
+     */
+    private static function horasPedidas(string $t): array
+    {
+        if (!preg_match('/\b(\d{1,2}):(\d{2})\b/', $t, $m) && !preg_match('/\b(\d{1,2})\s*(?:hs|h|horas)\b/', $t, $m)
+            && !preg_match('/\b(?:las|a la) (\d{1,2})\b(?: (\d{2})\b)?/', $t, $m)) {
+            return [];
+        }
+        $min = (int) $m[1] * 60 + (int) ($m[2] ?? 0);
+        if (preg_match('/\d (?:(?:hs|h|horas) )?(y media|y cuarto|menos cuarto)\b/', $t, $x)) {
+            $min += ['y media' => 30, 'y cuarto' => 15, 'menos cuarto' => -15][$x[1]];
+        }
+        if ((int) $m[1] > 23 || (int) ($m[2] ?? 0) > 59 || $min < 0) {
+            return [];
+        }
+        $posibles = match (true) {
+            $min >= 720 => [$min],
+            (bool) preg_match('/\b(tarde|noche|pm)\b/', $t) => [$min + 720],
+            (bool) preg_match('/\b(de|por|a|en) la manana\b|\bam\b/', $t) => [$min],
+            default => [$min, $min + 720],
+        };
+        return array_map(static fn (int $x): string => sprintf('%02d:%02d', intdiv($x, 60), $x % 60), $posibles);
+    }
+
+    /** Hasta $max horas: las primeras o, si hay una preferida, las más cercanas a ella. */
+    private static function masCercanas(array $horas, ?string $preferida, int $max): array
+    {
+        if ($preferida !== null) {
+            $minutos = static fn (string $h): int => (int) substr($h, 0, 2) * 60 + (int) substr($h, 3, 2);
+            usort($horas, static fn (string $a, string $b): int => abs($minutos($a) - $minutos($preferida)) <=> abs($minutos($b) - $minutos($preferida)));
+        }
+        return array_slice($horas, 0, $max);
     }
 
     private function detectarCobertura(string $t, string $original): ?string
@@ -706,6 +818,7 @@ final class Respaldo
     {
         $t = mb_strtolower($texto, 'UTF-8');
         $t = strtr($t, ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', '¿' => ' ', '¡' => ' ']);
+        $t = (string) preg_replace('/\b(\d{1,2})\.(\d{2})\b/', '$1:$2', $t);   // 14.45 → 14:45
         $t = (string) preg_replace('/[^a-z0-9:\/\- ]+/', ' ', $t);
         return trim((string) preg_replace('/\s+/', ' ', $t));
     }
