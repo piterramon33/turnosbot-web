@@ -49,9 +49,12 @@ final class Herramientas
         return $resultado;
     }
 
-    /** Herramientas que existen siempre. Las de agenda se suman en Agenda. */
+    /** Herramientas que no son de agenda (esas se suman en AgendaHerramientas). */
     public static function cargarBase(): void
     {
+        if (!Prompt::derivaARecepcion()) {
+            return;
+        }
         self::registrar(
             'derivar_a_recepcion',
             'Pasa la conversación a una persona de recepción. Usala cuando el paciente pide hablar con alguien, '

@@ -13,6 +13,7 @@ final class Respaldo
     private const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
     private const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];   // como los deja normalizar()
     private const AVISO_DEMO = 'Ojo: Centro Kinea es un centro de prueba y todo lo que ves acá son datos de ejemplo.';
+    private const PIDE_PERSONA = '/\b(hablar con (alguien|una persona|recepcion)|persona real|humano|recepcionista|operador|reclamo|queja)\b/';
 
     private array $estado = [];
 
@@ -25,7 +26,7 @@ final class Respaldo
         $r = new self($convId, Prompt::centro(), Agenda::instancia());
         $r->estado = $r->leerEstado();
         $respuesta = trim($r->procesar($texto));
-        if (empty($r->estado['aviso'])) {
+        if (empty($r->estado['aviso']) && !empty($r->centro['es_demo'])) {
             $r->estado['aviso'] = true;
             $respuesta .= "\n\n" . self::AVISO_DEMO;
         }
@@ -73,6 +74,10 @@ final class Respaldo
             };
         }
 
+        // "Hablar con una persona" no es la opción 1 ni el nombre del paciente: se contesta y el paso queda abierto.
+        if ($paso !== '' && preg_match(self::PIDE_PERSONA, $t)) {
+            return (string) $this->informacion($t);
+        }
         if ($paso !== '') {
             $r = $this->continuar($paso, $t, $texto);
             if ($r !== null) {
@@ -526,8 +531,10 @@ final class Respaldo
         if (preg_match('/\b(politica|politicas|cancelacion|anticipacion|que traer|que llevo|que tengo que llevar|llevar|ropa)\b/', $t)) {
             $partes[] = implode(' ', $c['politicas']);
         }
-        if (preg_match('/\b(hablar con (alguien|una persona|recepcion)|persona real|humano|recepcionista|operador|reclamo|queja)\b/', $t)) {
-            $partes[] = 'En el centro real, acá te paso con recepción y te responden por este mismo chat. En esta demo podés llamar al ' . $c['telefono_recepcion'] . ' (número de ejemplo).';
+        if (preg_match(self::PIDE_PERSONA, $t)) {
+            $partes[] = Prompt::derivaARecepcion()
+                ? 'En el centro real, acá te paso con recepción y te responden por este mismo chat. En esta demo podés llamar al ' . $c['telefono_recepcion'] . ' (número de ejemplo).'
+                : 'Por este chat no puedo pasarte con una persona, pero podés llamar al ' . $c['telefono_recepcion'] . (empty($c['es_demo']) ? '' : ' (número de ejemplo)') . ' en el horario de atención.';
         }
         $partes = array_values(array_filter($partes));
         if ($partes !== []) {

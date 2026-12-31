@@ -15,6 +15,9 @@ El servidor trae el código desde este repositorio (Git de Hostinger, rama `main
 ## Cambiar de negocio
 Editá `app/centro.json`: nombre, servicios (duraciones múltiplo de 15 minutos), profesionales con su agenda, horario de recepción, feriados, obras sociales y políticas. El diagnóstico avisa si quedó algo mal armado.
 
+### Plan Consultorio: sin pase a recepción
+Agregá `"derivacion_recepcion": false` (sin comillas en `false`) en `app/centro.json`. El bot deja de ofrecer el pase a recepción y, si piden hablar con una persona, da el teléfono de `telefono_recepcion`. Si la opción no está o es `true`, funciona como en el plan Centro.
+
 ## Cambiar de modelo
 En `config.local.php`, `'proveedor' => 'anthropic'` usa Claude y `'proveedor' => 'gemini'` usa Gemini. El bot, la agenda y la base no cambian: `app/Claude.php` traduce el historial al formato de Claude y la respuesta de vuelta. Una conversación empezada con un modelo puede seguir con el otro.
 

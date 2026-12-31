@@ -573,6 +573,12 @@ final class Agenda
         if (empty($centro['recepcion'])) {
             $problemas[] = 'Falta el horario de recepción (recepcion).';
         }
+        if (!is_bool($centro['derivacion_recepcion'] ?? true)) {
+            $problemas[] = 'derivacion_recepcion tiene que ser true o false, sin comillas.';
+        }
+        if (trim((string) ($centro['telefono_recepcion'] ?? '')) === '') {
+            $problemas[] = 'Falta el teléfono de recepción (telefono_recepcion).';
+        }
         return $problemas;
     }
 

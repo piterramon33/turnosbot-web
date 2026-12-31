@@ -37,7 +37,12 @@ final class Bot
         $s = $this->db->prepare('SELECT id, token, estado FROM conversaciones WHERE token = ?');
         $s->execute([$token]);
         $fila = $s->fetch();
-        return $fila ? ['id' => (int) $fila['id'], 'token' => $fila['token'], 'estado' => $fila['estado']] : null;
+        if (!$fila) {
+            return null;
+        }
+        // Sin derivación, el bot retoma los chats que hubieran quedado en manos de recepción.
+        $estado = Prompt::derivaARecepcion() ? $fila['estado'] : 'bot';
+        return ['id' => (int) $fila['id'], 'token' => $fila['token'], 'estado' => $estado];
     }
 
     /** Guarda un mensaje sin pasar por el modelo (conversación en manos de recepción). */
@@ -93,7 +98,8 @@ final class Bot
         }
 
         Db::registrar($convId, 'tope_de_pasos', ['pasos' => self::MAX_PASOS]);
-        return $this->cerrarCon($convId, self::MSG_SIN_SALIDA);
+        $telefono = Prompt::derivaARecepcion() ? '' : ' Podés llamar al ' . Prompt::centro()['telefono_recepcion'] . '.';
+        return $this->cerrarCon($convId, self::MSG_SIN_SALIDA . $telefono);
     }
 
     /** Mensajes que ve la persona en el chat, a partir de un id. */
