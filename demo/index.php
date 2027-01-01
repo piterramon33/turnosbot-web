@@ -17,6 +17,18 @@ header('X-Content-Type-Options: nosniff');
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#12645a">
 <title><?= $h($centro['nombre']) ?> · Turnos</title>
+<meta name="description" content="Sacá, cambiá o cancelá tu turno en <?= $h($centro['nombre']) ?> por chat, a cualquier hora.">
+<?php if ($esDemo): ?>
+<meta property="og:title" content="Demo de TurnosBot · Sacá un turno por chat">
+<meta property="og:description" content="Probá el asistente como si fueras paciente: pedí, cambiá o cancelá un turno. Centro y datos ficticios.">
+<meta property="og:url" content="https://turnosbot.com/demo/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://turnosbot.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TurnosBot: tus turnos se agendan solos, a toda hora">
+<meta name="twitter:card" content="summary_large_image">
+<?php endif; ?>
 <style>
   :root { --verde: #12645a; --verde-osc: #0b4a42; --menta: #d6f3ea; --sol: #ffcf5c; --tinta: #18222d; --gris: #5a6675; --fondo: #eef1f4; --borde: #dbe1e7; }
   * { box-sizing: border-box; }
@@ -81,6 +93,7 @@ header('X-Content-Type-Options: nosniff');
 </head>
 <body>
 <div class="app">
+<h1 class="sr">Turnos por chat de <?= $h($centro['nombre']) ?></h1>
 <header>
   <div class="avatar" aria-hidden="true"><?= $h($inicial) ?></div>
   <div class="quien"><b><?= $h($centro['nombre']) ?></b><small>Asistente de turnos · en línea</small></div>
